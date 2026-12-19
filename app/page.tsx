@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import {
   ArrowDownUp,
   ArrowRight,
@@ -96,9 +97,9 @@ function ServerCard({
           <span className="stat-separator" />
           <span className="stat-item"><Globe2 size={15} /> {server.region}</span>
         </div>
-        <button className="details-button" onClick={() => document.getElementById(`server-${server.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" })}>
+        <Link className="details-button" href={`/servers/${server.id}`}>
           Details <ArrowRight size={15} />
-        </button>
+        </Link>
       </div>
       <div className="inline-detail" id={`server-${server.id}`}>
         <span><ShieldCheck size={14} /> Demo listing</span>
