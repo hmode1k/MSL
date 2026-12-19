@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import {
@@ -16,7 +16,6 @@ import {
   Globe2,
   Heart,
   ListFilter,
-  Menu,
   Search,
   Server,
   ShieldCheck,
@@ -120,6 +119,20 @@ export default function HomePage() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const requestedTag = params.get("tag");
+    const requestedEdition = params.get("edition");
+    const requestedQuery = params.get("q");
+    if (requestedTag && SERVER_TAGS.includes(requestedTag as ServerTag)) {
+      setSelectedTags([requestedTag as ServerTag]);
+    }
+    if (requestedEdition === "Java" || requestedEdition === "Bedrock") {
+      setEdition(requestedEdition);
+    }
+    if (requestedQuery) setQuery(requestedQuery);
+  }, []);
+
   const filteredServers = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
     const filtered = DEMO_SERVERS.filter((server) => {
@@ -138,7 +151,7 @@ export default function HomePage() {
     });
     if (sort === "players") filtered.sort((a, b) => b.playersOnline - a.playersOnline);
     if (sort === "name") filtered.sort((a, b) => a.name.localeCompare(b.name));
-    if (sort === "newest") filtered.sort((a, b) => b.id.localeCompare(a.id));
+    if (sort === "newest") filtered.sort((a, b) => DEMO_SERVERS.indexOf(a) - DEMO_SERVERS.indexOf(b));
     return filtered;
   }, [query, edition, selectedTags, sort, onlineOnly]);
 
@@ -190,7 +203,7 @@ export default function HomePage() {
         <div className="header-actions">
           <span className="live-indicator"><span /> Directory preview</span>
           <button className="submit-button" onClick={() => setNotice("Server submissions will be added in a later phase.")}><span>+</span> Add server</button>
-          <button className="mobile-menu icon-button" aria-label="Open menu" onClick={() => setFiltersOpen((open) => !open)}><Menu size={20} /></button>
+          <button className="mobile-menu icon-button" aria-label="Open server filters" onClick={() => { setFiltersOpen(true); document.getElementById("servers")?.scrollIntoView({ behavior: "smooth" }); }}><SlidersHorizontal size={18} /></button>
         </div>
       </header>
 
