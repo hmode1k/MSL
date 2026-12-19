@@ -83,7 +83,6 @@ function ServerCard({
             src={server.bannerUrl}
             alt={`${server.name} server banner`}
           />
-          <div className="server-banner-shade" />
         </div>
       )}
       <div className="card-topline">
@@ -97,8 +96,7 @@ function ServerCard({
         <div className="server-copy">
           <h3>{server.name}</h3>
           <p className="server-address">{server.address}</p>
-          <p className="server-description">{server.description}</p>
-        </div>
+                  </div>
         <button className="icon-button copy-button" onClick={() => onCopy(server)} aria-label={`Copy ${server.name} address`} title="Copy server address">
           {copiedId === server.id ? <Check size={17} /> : <Copy size={17} />}
         </button>
