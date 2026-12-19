@@ -156,6 +156,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .server-mark { width: 61px; height: 61px; flex-shrink: 0; display: grid; place-items: center; position: relative; border: 1px solid rgba(255,255,255,.1); border-radius: 11px; overflow: hidden; }
 .server-mark > svg { opacity: .25; position: absolute; right: -5px; bottom: -5px; transform: rotate(-10deg); }
 .server-mark > span { position: relative; z-index: 1; font-size: 24px; font-weight: 850; text-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.server-logo-image { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; object-fit: contain; padding: 3px; background: rgba(15,18,13,.82); }
+.server-banner { height: 138px; position: relative; margin: -17px -18px 16px; overflow: hidden; background: #20271c; }
+.server-banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.server-banner-shade { position: absolute; inset: 35% 0 0; background: linear-gradient(180deg, transparent, rgba(14,17,12,.55)); pointer-events: none; }
 .mark-lime { color: #d5ffa4; background: linear-gradient(145deg,#4b6c30,#243b1d); }
 .mark-violet { color: #e1d4ff; background: linear-gradient(145deg,#6551a0,#32264e); }
 .mark-orange { color: #ffe0ad; background: linear-gradient(145deg,#a86631,#54331f); }
@@ -228,6 +232,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .directory-layout { grid-template-columns: 195px minmax(0,1fr); gap: 14px; }
   .filter-sidebar { padding: 15px 12px; }
   .server-card { padding-left: 14px; padding-right: 14px; }
+  .server-banner { margin-left: -14px; margin-right: -14px; height: 120px; }
   .card-footer { margin-left: -14px; margin-right: -14px; padding-left: 14px; padding-right: 14px; }
   .inline-detail { margin-left: -14px; margin-right: -14px; padding-left: 14px; padding-right: 14px; }
   .server-stats { gap: 7px; }
@@ -278,6 +283,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .server-results { width: 100%; }
   .results-toolbar { margin-bottom: 9px; }
   .server-card { padding: 14px 12px 0; }
+  .server-banner { margin: -14px -12px 13px; height: 105px; }
+  .detail-banner { height: 145px; }
   .card-topline { margin-bottom: 12px; }
   .server-main { gap: 10px; }
   .server-mark { width: 48px; height: 48px; border-radius: 9px; }
@@ -320,6 +327,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; color: #6f7a66; font-size: 10px; margin-bottom: 27px; }
 .breadcrumbs a:hover { color: var(--green); }
 .breadcrumbs > span:last-child { color: #c0c9b6; }
+.detail-banner { height: 220px; overflow: hidden; margin-bottom: 12px; border: 1px solid #303a29; border-radius: 13px; background: #171c14; }
+.detail-banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .detail-hero { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 30px; border: 1px solid #303a29; border-radius: 13px; background: radial-gradient(ellipse at 12% 0%, rgba(120,165,73,.14), transparent 55%), #171c14; }
 .detail-heading { display: flex; align-items: center; gap: 20px; min-width: 0; }
 .detail-server-mark { width: 88px; height: 88px; border-radius: 17px; }
