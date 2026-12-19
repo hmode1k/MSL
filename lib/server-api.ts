@@ -29,6 +29,7 @@ type PublicListing = {
   online?: boolean;
   players?: { online?: number; max?: number };
   icon?: string | null;
+  banner?: string | null;
   verified?: boolean;
 };
 
@@ -97,7 +98,8 @@ function mapListing(listing: PublicListing, index: number): MinecraftServer | nu
     accent: ACCENTS[index % ACCENTS.length],
     region: "Global",
     sourceUrl: listing.url || `https://minecraftserve.rs/server/${listing.slug}`,
-    iconUrl: listing.icon || undefined,
+    iconUrl: listing.icon ? new URL(listing.icon, "https://minecraftserve.rs").toString() : undefined,
+    bannerUrl: listing.banner ? new URL(listing.banner, "https://minecraftserve.rs").toString() : undefined,
     verified: listing.verified === true,
   };
 }
