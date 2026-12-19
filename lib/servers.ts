@@ -29,6 +29,9 @@ export type MinecraftServer = {
   featured?: boolean;
   accent: "lime" | "violet" | "orange" | "blue" | "pink" | "cyan";
   region: string;
+  sourceUrl?: string;
+  iconUrl?: string;
+  verified?: boolean;
 };
 
 export const SERVER_TAGS: ServerTag[] = [
