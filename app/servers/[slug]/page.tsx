@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { CopyAddressButton } from "@/components/copy-address-button";
 import { DEMO_SERVERS, type MinecraftServer } from "@/lib/servers";
+import { fetchPublicServerBySlug, fetchPublicServers } from "@/lib/server-api";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -23,24 +24,24 @@ type PageProps = {
 
 export const dynamicParams = false;
 
-export function generateStaticParams() {
-  return DEMO_SERVERS.map((server) => ({ slug: server.id }));
-}
-
-function findServer(slug: string): MinecraftServer | undefined {
-  return DEMO_SERVERS.find((server) => server.id === slug);
+export async function generateStaticParams() {
+  try {
+    const servers = await fetchPublicServers();
+    return servers.map((server) => ({ slug: server.id }));
+  } catch {
+    return DEMO_SERVERS.map((server) => ({ slug: server.id }));
+  }
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const server = findServer(slug);
+  const server = await fetchPublicServerBySlug(slug);
 
   if (!server) return { title: "Server not found" };
 
   return {
     title: `${server.name} Minecraft Server`,
     description: `${server.description} Explore the ${server.edition} server, version ${server.version}, and its ${server.tags.join(", ")} game modes.`,
-    robots: { index: false, follow: true },
     openGraph: {
       title: `${server.name} — Minecraft Server`,
       description: server.description,
@@ -60,7 +61,7 @@ function ServerMark({ server }: { server: MinecraftServer }) {
 
 export default async function ServerDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const server = findServer(slug);
+  const server = await fetchPublicServerBySlug(slug);
 
   if (!server) notFound();
 
@@ -88,21 +89,21 @@ export default async function ServerDetailPage({ params }: PageProps) {
           <div className="detail-heading">
             <ServerMark server={server} />
             <div className="detail-title-group">
-              <div className="detail-eyebrow"><span className={`status-dot ${server.online ? "detail-online-dot" : "detail-offline-dot"}`} /> DEMO LISTING · {server.edition.toUpperCase()}</div>
+              <div className="detail-eyebrow"><span className={`status-dot ${server.online ? "detail-online-dot" : "detail-offline-dot"}`} /> LIVE LISTING · {server.edition.toUpperCase()}</div>
               <h1>{server.name}</h1>
               <p>{server.description}</p>
             </div>
           </div>
           <div className="detail-status-box">
             {server.online ? <Wifi size={18} /> : <WifiOff size={18} />}
-            <div><strong>{server.online ? "Listed as online" : "Listed as offline"}</strong><span>Sample status · not a live check</span></div>
+            <div><strong>{server.online ? "Listed as online" : "Listed as offline"}</strong><span>Reported by the listing provider</span></div>
           </div>
         </section>
 
         <div className="detail-grid">
           <section className="detail-panel">
-            <div className="detail-panel-heading"><h2>Connect to {server.name}</h2><span className="demo-pill">DEMO DATA</span></div>
-            <p className="detail-panel-copy">Copy the address below to use it in Minecraft. This is a placeholder listing for the UI preview and is not a real server address.</p>
+            <div className="detail-panel-heading"><h2>Connect to {server.name}</h2><span className="demo-pill">LIVE LISTING</span></div>
+            <p className="detail-panel-copy">Copy the address below to use it in Minecraft. This address is provided by the public listing source. Confirm the server details before joining.</p>
             <div className="address-box"><code>{server.address}</code><CopyAddressButton address={server.address} /></div>
             <div className="detail-warning"><ShieldCheck size={17} /><span>Always check server rules and community guidelines before joining a public server.</span></div>
           </section>
@@ -112,9 +113,9 @@ export default async function ServerDetailPage({ params }: PageProps) {
             <div className="info-list">
               <div className="info-row"><span><Gamepad2 size={15} /> Edition</span><strong>{server.edition}</strong></div>
               <div className="info-row"><span><Blocks size={15} /> Minecraft version</span><strong>{server.version}</strong></div>
-              <div className="info-row"><span><Users size={15} /> Players</span><strong>{server.playersOnline.toLocaleString()} / {server.maxPlayers.toLocaleString()}</strong></div>
+              <div className="info-row"><span><Users size={15} /> Players</span><strong>{server.playersOnline.toLocaleString()} / {server.maxPlayers ? server.maxPlayers.toLocaleString() : "Unknown"}</strong></div>
               <div className="info-row"><span><MapPin size={15} /> Region</span><strong>{server.region}</strong></div>
-              <div className="info-row"><span>{server.online ? <CheckCircle2 size={15} /> : <WifiOff size={15} />} Status</span><strong className={server.online ? "info-online" : "info-offline"}>{server.online ? "Online (sample)" : "Offline (sample)"}</strong></div>
+              <div className="info-row"><span>{server.online ? <CheckCircle2 size={15} /> : <WifiOff size={15} />} Status</span><strong className={server.online ? "info-online" : "info-offline"}>{server.online ? "Online" : "Offline"}</strong></div>
             </div>
           </section>
 
@@ -125,7 +126,7 @@ export default async function ServerDetailPage({ params }: PageProps) {
           </section>
         </div>
 
-        <div className="detail-bottom"><Link className="back-link" href="/#servers"><ArrowLeft size={15} /> Back to all servers</Link><span><ShieldCheck size={14} /> MSL is an independent community project.</span></div>
+        <div className="detail-bottom"><Link className="back-link" href="/#servers"><ArrowLeft size={15} /> Back to all servers</Link><span><ShieldCheck size={14} /> Data via <a href={server.sourceUrl || "https://minecraftserve.rs/"} target="_blank" rel="noreferrer">source listing</a> · MSL is independent.</span></div>
       </div>
 
       <footer className="site-footer">
