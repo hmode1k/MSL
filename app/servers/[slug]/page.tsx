@@ -52,9 +52,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 function ServerMark({ server }: { server: MinecraftServer }) {
   return (
-    <div className={`server-mark detail-server-mark mark-${server.accent}`} aria-hidden="true">
-      <Blocks size={42} strokeWidth={1.6} />
-      <span>{server.name.slice(0, 1)}</span>
+    <div className={`server-mark detail-server-mark mark-${server.accent}`}>
+      <Blocks size={42} strokeWidth={1.6} aria-hidden="true" />
+      <span aria-hidden="true">{server.name.slice(0, 1)}</span>
+      {server.iconUrl && (
+        <img
+          className="server-logo-image"
+          src={server.iconUrl}
+          alt={`${server.name} logo`}
+          loading="lazy"
+          onError={(event) => { event.currentTarget.style.display = "none"; }}
+        />
+      )}
     </div>
   );
 }
@@ -85,6 +94,16 @@ export default async function ServerDetailPage({ params }: PageProps) {
           <Link href="/">Home</Link><span>/</span><Link href="/#servers">Servers</Link><span>/</span><span>{server.name}</span>
         </nav>
 
+        {server.bannerUrl && (
+          <div className="detail-banner">
+            <img
+              src={server.bannerUrl}
+              alt={`${server.name} server banner`}
+              loading="eager"
+              onError={(event) => { event.currentTarget.parentElement?.remove(); }}
+            />
+          </div>
+        )}
         <section className="detail-hero">
           <div className="detail-heading">
             <ServerMark server={server} />
