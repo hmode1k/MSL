@@ -191,7 +191,7 @@ export default function HomePage() {
   return (
     <main className="site-shell">
       <header className="site-header">
-        <a className="brand" href="/" aria-label="MSL home">
+        <Link className="brand" href="/" aria-label="MSL home">
           <span className="brand-icon"><Blocks size={23} strokeWidth={2.2} /></span>
           <span className="brand-name">msl<span>.</span></span>
         </a>
@@ -284,7 +284,7 @@ export default function HomePage() {
               <label className="sort-select"><ArrowDownUp size={14} /><select value={sort} onChange={(event) => setSort(event.target.value as SortOption)} aria-label="Sort servers"><option value="players">Most players</option><option value="name">Name A–Z</option><option value="newest">Recently added</option></select><ChevronDown size={14} /></label>
             </div>
             {filteredServers.length ? <div className="server-list">{filteredServers.map((server) => <ServerCard key={server.id} server={server} copiedId={copiedId} onCopy={copyAddress} />)}</div> : <div className="empty-state"><span className="empty-icon"><Compass size={25} /></span><h3>No servers found</h3><p>Try removing a filter or searching for something else.</p><button className="submit-button" onClick={clearFilters}>Clear all filters</button></div>}
-            <div className="load-more-note"><span className="load-more-line" /><span>You're all caught up <Sparkles size={13} /></span><span className="load-more-line" /></div>
+            <div className="load-more-note"><span className="load-more-line" /><span>You&apos;re all caught up <Sparkles size={13} /></span><span className="load-more-line" /></div>
           </div>
         </div>
       </section>
@@ -297,7 +297,7 @@ export default function HomePage() {
       </section>
 
       <footer className="site-footer">
-        <a className="brand footer-brand" href="/"><span className="brand-icon"><Blocks size={20} /></span><span className="brand-name">msl<span>.</span></span></a>
+        <Link className="brand footer-brand" href="/"><span className="brand-icon"><Blocks size={20} /></span><span className="brand-name">msl<span>.</span></span></Link>
         <p>Made for the love of finding your next world.</p>
         <div className="footer-links"><a href="#about">About</a><a href="#servers">Browse</a><a href="https://www.minecraft.net/en-us/usage-guidelines" target="_blank" rel="noreferrer">Minecraft usage guidelines</a></div>
         <span className="footer-copyright">© {new Date().getFullYear()} MSL · Independent community project</span>
