@@ -47,9 +47,18 @@ function formatPlayers(count: number) {
 
 function ServerMark({ server }: { server: MinecraftServer }) {
   return (
-    <div className={`server-mark mark-${server.accent}`} aria-hidden="true">
-      <Blocks size={27} strokeWidth={1.8} />
-      <span>{server.name.slice(0, 1)}</span>
+    <div className={`server-mark mark-${server.accent}`}>
+      <Blocks size={27} strokeWidth={1.8} aria-hidden="true" />
+      <span aria-hidden="true">{server.name.slice(0, 1)}</span>
+      {server.iconUrl && (
+        <img
+          className="server-logo-image"
+          src={server.iconUrl}
+          alt={`${server.name} logo`}
+          loading="lazy"
+          onError={(event) => { event.currentTarget.style.display = "none"; }}
+        />
+      )}
     </div>
   );
 }
@@ -69,6 +78,17 @@ function ServerCard({
 }) {
   return (
     <article className="server-card">
+      {server.bannerUrl && (
+        <div className="server-banner">
+          <img
+            src={server.bannerUrl}
+            alt={`${server.name} server banner`}
+            loading="lazy"
+            onError={(event) => { event.currentTarget.parentElement?.remove(); }}
+          />
+          <div className="server-banner-shade" />
+        </div>
+      )}
       <div className="card-topline">
         {server.featured ? <span className="featured-label"><Sparkles size={12} /> Featured</span> : <span className="server-type-label">{server.edition}</span>}
         <span className={`status-label ${server.online ? "is-online" : "is-offline"}`}>
@@ -103,7 +123,7 @@ function ServerCard({
         </Link>
       </div>
       <div className="inline-detail" id={`server-${server.id}`}>
-        <span><ShieldCheck size={14} /> Demo listing</span>
+        <span><ShieldCheck size={14} /> Source listing</span>
         <span>Address: <code>{server.address}</code></span>
       </div>
     </article>
