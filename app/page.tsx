@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import {
   ArrowDownUp,
@@ -53,7 +54,7 @@ function ServerMark({ server }: { server: MinecraftServer }) {
   );
 }
 
-function TagPill({ children }: { children: React.ReactNode }) {
+function TagPill({ children }: { children: ReactNode }) {
   return <span className="tag-pill">{children}</span>;
 }
 
