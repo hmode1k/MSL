@@ -31,6 +31,7 @@ export type MinecraftServer = {
   region: string;
   sourceUrl?: string;
   iconUrl?: string;
+  bannerUrl?: string;
   verified?: boolean;
 };
 
