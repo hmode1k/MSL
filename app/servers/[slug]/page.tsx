@@ -15,6 +15,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import { CopyAddressButton } from "@/components/copy-address-button";
+import { ServerImage } from "@/components/server-image";
 import { DEMO_SERVERS, type MinecraftServer } from "@/lib/servers";
 import { fetchPublicServerBySlug, fetchPublicServers } from "@/lib/server-api";
 
@@ -56,12 +57,10 @@ function ServerMark({ server }: { server: MinecraftServer }) {
       <Blocks size={42} strokeWidth={1.6} aria-hidden="true" />
       <span aria-hidden="true">{server.name.slice(0, 1)}</span>
       {server.iconUrl && (
-        <img
+        <ServerImage
           className="server-logo-image"
           src={server.iconUrl}
           alt={`${server.name} logo`}
-          loading="lazy"
-          onError={(event) => { event.currentTarget.style.display = "none"; }}
         />
       )}
     </div>
@@ -96,11 +95,10 @@ export default async function ServerDetailPage({ params }: PageProps) {
 
         {server.bannerUrl && (
           <div className="detail-banner">
-            <img
+            <ServerImage
               src={server.bannerUrl}
               alt={`${server.name} server banner`}
               loading="eager"
-              onError={(event) => { event.currentTarget.parentElement?.remove(); }}
             />
           </div>
         )}
