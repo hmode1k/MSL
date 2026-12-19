@@ -213,7 +213,7 @@ export default function HomePage() {
         <Link className="brand" href="/" aria-label="MSL home">
           <span className="brand-icon"><Blocks size={23} strokeWidth={2.2} /></span>
           <span className="brand-name">msl<span>.</span></span>
-        </a>
+        </Link>
         <nav className="desktop-nav" aria-label="Main navigation">
           <a className="nav-link active" href="#servers">Browse servers</a>
           <a className="nav-link" href="#categories">Categories</a>
