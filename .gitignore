@@ -1,0 +1,33 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# tests and builds
+/coverage
+/.next/
+/out/
+/build
+/dist
+
+# local environment files
+.env*
+!.env.example
+
+# deployment
+.vercel
+.wrangler
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# OS / editor
+.DS_Store
+.idea
+.vscode
