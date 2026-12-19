@@ -26,7 +26,8 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { DEMO_SERVERS, SERVER_TAGS, type Edition, type MinecraftServer, type ServerTag } from "@/lib/servers";
+import { SERVER_TAGS, type Edition, type MinecraftServer, type ServerTag } from "@/lib/servers";
+import { fetchPublicServersForBrowser } from "@/lib/server-api";
 
 type SortOption = "players" | "name" | "newest";
 
@@ -118,6 +119,24 @@ export default function HomePage() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
+  const [servers, setServers] = useState<MinecraftServer[]>([]);
+  const [loadingServers, setLoadingServers] = useState(true);
+  const [serverLoadError, setServerLoadError] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchPublicServersForBrowser()
+      .then((items) => {
+        if (!cancelled) setServers(items);
+      })
+      .catch(() => {
+        if (!cancelled) setServerLoadError(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingServers(false);
+      });
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -135,7 +154,7 @@ export default function HomePage() {
 
   const filteredServers = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
-    const filtered = DEMO_SERVERS.filter((server) => {
+    const filtered = servers.filter((server) => {
       const matchesQuery = !normalizedQuery || [
         server.name,
         server.address,
@@ -151,9 +170,9 @@ export default function HomePage() {
     });
     if (sort === "players") filtered.sort((a, b) => b.playersOnline - a.playersOnline);
     if (sort === "name") filtered.sort((a, b) => a.name.localeCompare(b.name));
-    if (sort === "newest") filtered.sort((a, b) => DEMO_SERVERS.indexOf(a) - DEMO_SERVERS.indexOf(b));
+    if (sort === "newest") filtered.sort((a, b) => servers.indexOf(a) - servers.indexOf(b));
     return filtered;
-  }, [query, edition, selectedTags, sort, onlineOnly]);
+  }, [servers, query, edition, selectedTags, sort, onlineOnly]);
 
   const toggleTag = (tag: ServerTag) => {
     setSelectedTags((current) => current.includes(tag) ? current.filter((item) => item !== tag) : [...current, tag]);
@@ -201,7 +220,7 @@ export default function HomePage() {
           <a className="nav-link" href="#about">About</a>
         </nav>
         <div className="header-actions">
-          <span className="live-indicator"><span /> Directory preview</span>
+          <span className="live-indicator"><span /> Live server directory</span>
           <button className="submit-button" onClick={() => setNotice("Server submissions will be added in a later phase.")}><span>+</span> Add server</button>
           <button className="mobile-menu icon-button" aria-label="Open server filters" onClick={() => { setFiltersOpen(true); document.getElementById("servers")?.scrollIntoView({ behavior: "smooth" }); }}><SlidersHorizontal size={18} /></button>
         </div>
@@ -221,7 +240,7 @@ export default function HomePage() {
           </div>
           <div className="hero-proof">
             <span><ShieldCheck size={15} /> Community discovery</span>
-            <span><Wifi size={15} /> Live status planned</span>
+            <span><Wifi size={15} /> Server status from listings</span>
             <span><Heart size={15} /> Made for players</span>
           </div>
         </div>
@@ -252,7 +271,7 @@ export default function HomePage() {
       <section className="directory-section" id="servers">
         <div className="section-heading">
           <div><span className="section-kicker">THE DIRECTORY</span><h2>Servers worth exploring<span className="heading-period">.</span></h2><p>Find a community, copy the address, and jump in.</p></div>
-          <div className="directory-heading-right"><span className="result-count"><span /> {filteredServers.length} demo servers</span><button className={`filter-toggle ${filtersOpen ? "filter-toggle-active" : ""}`} onClick={() => setFiltersOpen((open) => !open)}><SlidersHorizontal size={16} /> Filters <ChevronDown size={15} /></button></div>
+          <div className="directory-heading-right"><span className="result-count"><span /> {loadingServers ? "Loading servers…" : `${filteredServers.length} servers`}</span><button className={`filter-toggle ${filtersOpen ? "filter-toggle-active" : ""}`} onClick={() => setFiltersOpen((open) => !open)}><SlidersHorizontal size={16} /> Filters <ChevronDown size={15} /></button></div>
         </div>
 
         <div className="directory-layout">
@@ -275,7 +294,7 @@ export default function HomePage() {
               <h3>Availability</h3>
               <label className="switch-row"><span>Online only</span><input type="checkbox" checked={onlineOnly} onChange={(event) => setOnlineOnly(event.target.checked)} /><span className="switch-track" /></label>
             </div>
-            <div className="filter-note"><CircleHelp size={15} /><span>Listings are sample data for now. Server verification is coming later.</span></div>
+            <div className="filter-note"><CircleHelp size={15} /><span>Live directory data. Status and descriptions are provided by the listing source and may be delayed.</span></div>
           </aside>
 
           <div className="server-results">
@@ -283,7 +302,7 @@ export default function HomePage() {
               <div className="results-summary"><strong>{filteredServers.length}</strong> results <span>·</span> Sorted by</div>
               <label className="sort-select"><ArrowDownUp size={14} /><select value={sort} onChange={(event) => setSort(event.target.value as SortOption)} aria-label="Sort servers"><option value="players">Most players</option><option value="name">Name A–Z</option><option value="newest">Recently added</option></select><ChevronDown size={14} /></label>
             </div>
-            {filteredServers.length ? <div className="server-list">{filteredServers.map((server) => <ServerCard key={server.id} server={server} copiedId={copiedId} onCopy={copyAddress} />)}</div> : <div className="empty-state"><span className="empty-icon"><Compass size={25} /></span><h3>No servers found</h3><p>Try removing a filter or searching for something else.</p><button className="submit-button" onClick={clearFilters}>Clear all filters</button></div>}
+            {loadingServers ? <div className="empty-state"><span className="empty-icon"><Server size={25} /></span><h3>Loading server directory</h3><p>Fetching current listings. This usually takes a moment.</p></div> : serverLoadError ? <div className="empty-state"><span className="empty-icon"><Wifi size={25} /></span><h3>Could not load servers</h3><p>The public directory API may be temporarily unavailable. Please try again later.</p><button className="submit-button" onClick={() => window.location.reload()}>Retry</button></div> : filteredServers.length ? <div className="server-list">{filteredServers.map((server) => <ServerCard key={server.id} server={server} copiedId={copiedId} onCopy={copyAddress} />)}</div> : <div className="empty-state"><span className="empty-icon"><Compass size={25} /></span><h3>No servers found</h3><p>Try removing a filter or searching for something else.</p><button className="submit-button" onClick={clearFilters}>Clear all filters</button></div>}
             <div className="load-more-note"><span className="load-more-line" /><span>You&apos;re all caught up <Sparkles size={13} /></span><span className="load-more-line" /></div>
           </div>
         </div>
@@ -300,7 +319,7 @@ export default function HomePage() {
         <Link className="brand footer-brand" href="/"><span className="brand-icon"><Blocks size={20} /></span><span className="brand-name">msl<span>.</span></span></Link>
         <p>Made for the love of finding your next world.</p>
         <div className="footer-links"><a href="#about">About</a><a href="#servers">Browse</a><a href="https://www.minecraft.net/en-us/usage-guidelines" target="_blank" rel="noreferrer">Minecraft usage guidelines</a></div>
-        <span className="footer-copyright">© {new Date().getFullYear()} MSL · Independent community project</span>
+        <span className="footer-copyright">© {new Date().getFullYear()} MSL · Listings via <a href="https://minecraftserve.rs/" target="_blank" rel="noreferrer">minecraftserve.rs</a> · Independent community project</span>
       </footer>
 
       {notice && <div className="toast" role="status"><Check size={16} /> {notice}<button onClick={() => setNotice("")} aria-label="Dismiss notification"><X size={14} /></button></div>}
